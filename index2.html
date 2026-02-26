@@ -1,0 +1,1673 @@
+<!doctype html>
+<html lang="hy">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Հարցաշար - Տեղական ինքնակառավարում</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+        direction: ltr;
+      }
+
+      .container {
+        max-width: 900px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+      }
+
+      .header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        text-align: center;
+      }
+
+      .header h1 {
+        font-size: 28px;
+        margin-bottom: 10px;
+      }
+
+      .progress-bar {
+        background: rgba(255, 255, 255, 0.3);
+        height: 10px;
+        border-radius: 5px;
+        margin-top: 20px;
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        background: #4caf50;
+        height: 100%;
+        width: 0%;
+        transition: width 0.3s ease;
+      }
+
+      .stats {
+        display: flex;
+        justify-content: space-around;
+        margin-top: 15px;
+        font-size: 14px;
+      }
+
+      .quiz-content {
+        padding: 40px;
+      }
+
+      .question-number {
+        color: #667eea;
+        font-size: 18px;
+        font-weight: bold;
+        margin-bottom: 15px;
+      }
+
+      .question-text {
+        font-size: 20px;
+        color: #333;
+        margin-bottom: 30px;
+        line-height: 1.6;
+      }
+
+      .options {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .option {
+        background: #f8f9fa;
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        padding: 20px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 16px;
+        display: flex;
+        align-items: center;
+      }
+
+      .option:hover {
+        background: #e9ecef;
+        transform: translateX(5px);
+      }
+
+      .option.selected {
+        background: #e3f2fd;
+        border-color: #2196f3;
+      }
+
+      .option.correct {
+        background: #c8e6c9;
+        border-color: #4caf50;
+        color: #2e7d32;
+      }
+
+      .option.incorrect {
+        background: #ffcdd2;
+        border-color: #f44336;
+        color: #c62828;
+      }
+
+      .option.disabled {
+        cursor: not-allowed;
+        opacity: 0.7;
+      }
+
+      .option-label {
+        font-weight: bold;
+        margin-right: 15px;
+        min-width: 30px;
+      }
+
+      .controls {
+        display: flex;
+        gap: 15px;
+        margin-top: 30px;
+        justify-content: center;
+      }
+
+      .btn {
+        padding: 15px 40px;
+        border: none;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .btn-primary {
+        background: #667eea;
+        color: white;
+      }
+
+      .btn-primary:hover {
+        background: #5568d3;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+      }
+
+      .btn-secondary {
+        background: #6c757d;
+        color: white;
+      }
+
+      .btn-secondary:hover {
+        background: #5a6268;
+        transform: translateY(-2px);
+      }
+
+      .btn-success {
+        background: #28a745;
+        color: white;
+      }
+
+      .btn-success:hover {
+        background: #218838;
+        transform: translateY(-2px);
+      }
+
+      .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .result-screen {
+        text-align: center;
+        padding: 60px 40px;
+      }
+
+      .result-screen h2 {
+        font-size: 36px;
+        color: #667eea;
+        margin-bottom: 30px;
+      }
+
+      .score-display {
+        font-size: 72px;
+        font-weight: bold;
+        color: #4caf50;
+        margin: 30px 0;
+      }
+
+      .score-breakdown {
+        display: flex;
+        justify-content: space-around;
+        margin: 40px 0;
+        padding: 30px;
+        background: #f8f9fa;
+        border-radius: 15px;
+      }
+
+      .score-item {
+        text-align: center;
+      }
+
+      .score-item .number {
+        font-size: 48px;
+        font-weight: bold;
+        margin-bottom: 10px;
+      }
+
+      .score-item .label {
+        color: #6c757d;
+        font-size: 16px;
+      }
+
+      .correct-number {
+        color: #4caf50;
+      }
+
+      .incorrect-number {
+        color: #f44336;
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      @media (max-width: 768px) {
+        .quiz-content {
+          padding: 20px;
+        }
+
+        .question-text {
+          font-size: 18px;
+        }
+
+        .option {
+          padding: 15px;
+          font-size: 14px;
+        }
+
+        .score-display {
+          font-size: 48px;
+        }
+
+        .controls {
+          flex-direction: column;
+        }
+
+        .btn {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>Հարցաշար - Տեղական ինքնակառավարում</h1>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="stats">
+          <div>
+            Հարց <span id="currentQuestion">1</span> /
+            <span id="totalQuestions">60</span>
+          </div>
+          <div>Ճիշտ պատասխաններ: <span id="correctCount">0</span></div>
+        </div>
+      </div>
+
+      <div class="quiz-content" id="quizContent">
+        <div class="question-number" id="questionNumber">Հարց 101</div>
+        <div class="question-text" id="questionText"></div>
+        <div class="options" id="optionsContainer"></div>
+        <div class="controls">
+          <button class="btn btn-primary" id="nextBtn" disabled>
+            Հաջորդ հարցը
+          </button>
+          <button class="btn btn-secondary" id="restartBtn">Սկսել նորից</button>
+          <button class="btn btn-success" id="downloadBtn">
+            Ներբեռնել PDF
+          </button>
+        </div>
+      </div>
+
+      <div class="result-screen hidden" id="resultScreen">
+        <h2>Թեստը ավարտված է!</h2>
+        <div class="score-display" id="scorePercentage">0%</div>
+        <div class="score-breakdown">
+          <div class="score-item">
+            <div class="number correct-number" id="finalCorrect">0</div>
+            <div class="label">Ճիշտ պատասխաններ</div>
+          </div>
+          <div class="score-item">
+            <div class="number incorrect-number" id="finalIncorrect">0</div>
+            <div class="label">Սխալ պատասխաններ</div>
+          </div>
+        </div>
+        <div class="controls">
+          <button class="btn btn-primary" id="restartBtnFinal">
+            Սկսել նորից
+          </button>
+          <button class="btn btn-success" id="downloadBtnFinal">
+            Ներբեռնել PDF
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script>
+      const questions = [
+        {
+          number: 101,
+          text: "Նշվածներից ո՞ր մարմինն է օրենքով և իրավական այլ ակտերով սահմանված կարգով իրականացնում համայնքի բյուջեի կատարման սպասարկումը։",
+          options: [
+            {
+              label: "A",
+              text: "Համայնքի ավագանին և լիազորած պետական կառավարման մարմնի գանձապետարանը",
+              correct: false,
+            },
+            {
+              label: "B",
+              text: "ՀՀ ֆինանսների նախարարությունը",
+              correct: false,
+            },
+            {
+              label: "C",
+              text: "Պետական ֆինանսների կառավարման բնագավառում ՀՀ կառավարության լիազորած պետական կառավարման մարմնի գանձապետարանը",
+              correct: true,
+            },
+            {
+              label: "D",
+              text: "Համայնքի ղեկավարըև լիազորած պետական կառավարման մարմնի գանձապետարանը",
+              correct: false,
+            },
+          ],
+        },
+        {
+          number: 102,
+          text: "Ի՞նչ նորմատիվ իրավական ակտերով են սահմանվում ՀՀ պետական կառավարման և տեղական ինքնակառավարման մարմինների փոխհարաբերությունները։",
+          options: [
+            {
+              label: "A",
+              text: "ՀՀ Սահմանադրությամբ և օրենքներով",
+              correct: true,
+            },
+            {
+              label: "B",
+              text: "ՀՀ կառավարության որոշումներով",
+              correct: false,
+            },
+            {
+              label: "C",
+              text: "Մարզպետի կարգադրություններով",
+              correct: false,
+            },
+            {
+              label: "D",
+              text: "Համայնքի ավագանու որոշումներով",
+              correct: false,
+            },
+          ],
+        },
+        {
+          number: 103,
+          text: "Ո՞ր իրավական ակտով է սահմանվում համայնքային ծառայողների պաշտոնի նշանակման և զբաղեցրած պաշտոնից ազատման կարգը։",
+          options: [
+            {
+              label: "A",
+              text: "«Հանրային ծառայության մասին» ՀՀ օրենքով",
+              correct: false,
+            },
+            {
+              label: "B",
+              text: "«Համայնքային ծառայության մասին» ՀՀ օրենքով",
+              correct: true,
+            },
+            {
+              label: "C",
+              text: "«Քաղաքացիական ծառայության մասին» ՀՀ օրենքով",
+              correct: false,
+            },
+            { label: "D", text: "ՀՀ աշխատանքի օրենսգրքով", correct: false },
+          ],
+        },
+        {
+          number: 104,
+          text: "Ինչպե՞ս է ՀՀ կառավարության լիազոր մարմինը իրականացնում տեղական ինքնակառավարման մարմինների սեփական լիազորությունների իրականացման նկատմամբ իրավական հսկողությունը։",
+          options: [
+            {
+              label: "A",
+              text: "Մարզպետների միջոցով՝ առանց հաստատված հարցաշարերի",
+              correct: false,
+            },
+            {
+              label: "B",
+              text: "Անմիջականորեն կամ մարզպետների միջոցով՝ իր հաստատած հարցաշարերի հիման վրա",
+              correct: true,
+            },
+            { label: "C", text: "Միայն դատական կարգով", correct: false },
+            {
+              label: "D",
+              text: "Համայնքների դիմումների հիման վրա",
+              correct: false,
+            },
+          ],
+        },
+        {
+          number: 105,
+          text: "Համայնքների ավագանիների նախաձեռնությամբ ինչպե՞ս են ստեղծվում և լուծարվում միջհամայնքային միավորումները։",
+          options: [
+            { label: "A", text: "ՀՀ կառավարության որոշմամբ", correct: false },
+            { label: "B", text: "Մարզպետի ներկայացմամբ", correct: false },
+            {
+              label: "C",
+              text: "Համայնքների ավագանիների ընդունած որոշումների հիման վրա",
+              correct: true,
+            },
+            { label: "D", text: "Հանրաքվեի միջոցով", correct: false },
+          ],
+        },
+        {
+          number: 106,
+          text: "Ո՞ր դեպքում է համայնքի ղեկավարի որոշումը համարվում չընդունված։",
+          options: [
+            {
+              label: "A",
+              text: "Եթե համայնքի ղեկավարը մեկշաբաթյա ժամկետում որոշում չի կայացնում",
+              correct: false,
+            },
+            {
+              label: "B",
+              text: "Եթե համայնքի ղեկավարը եռօրյա ժամկետում ավագանու որոշման վերաբերյալ որևէ որոշում չի կայացնում",
+              correct: true,
+            },
+            {
+              label: "C",
+              text: "Եթե ավագանին կրկին քննարկում է հարցը",
+              correct: false,
+            },
+            {
+              label: "D",
+              text: "Եթե որոշումը չի հրապարակվում",
+              correct: false,
+            },
+          ],
+        },
+        {
+          number: 107,
+          text: "Ի՞նչ իրավական ակտով են սահմանվում տեղական տուրքերի տեսակները և դրանց դրույքաչափերը։",
+          options: [
+            {
+              label: "A",
+              text: "«Տեղական ինքնակառավարման մասին» ՀՀ օրենքով",
+              correct: false,
+            },
+            { label: "B", text: "ՀՀ հարկային օրենսգրքով", correct: false },
+            {
+              label: "C",
+              text: "«Տեղական տուրքերի և վճարների մասին» ՀՀ օրենքով",
+              correct: true,
+            },
+            { label: "D", text: "Համայնքի ավագանու որոշմամբ", correct: false },
+          ],
+        },
+        {
+          number: 108,
+          text: "Ե՞րբ է սկսվում և ավարտվում բյուջետային տարին։",
+          options: [
+            {
+              label: "A",
+              text: "Հունվարի 1-ից մինչև դեկտեմբերի 31-ը",
+              correct: true,
+            },
+            {
+              label: "B",
+              text: "Մարտի 1-ից մինչև փետրվարի 28-ը",
+              correct: false,
+            },
+            {
+              label: "C",
+              text: "Հունվարի 1-ից մինչև հունիսի 30-ը",
+              correct: false,
+            },
+            {
+              label: "D",
+              text: "Սեպտեմբերի 1-ից մինչև օգոստոսի 31-ը",
+              correct: false,
+            },
+          ],
+        },
+        {
+          number: 109,
+          text: "Նշվածներից ո՞ր մարմինն է սահմանում բյուջետային վարկերի և փոխատվությունների տրամադրման կարգը։",
+          options: [
+            { label: "A", text: "ՀՀ Ազգային ժողովը", correct: false },
+            { label: "B", text: "ՀՀ կառավարությունը", correct: true },
+            {
+              label: "C",
+              text: "ՀՀ ֆինանսների նախարարությունը",
+              correct: false,
+            },
+            { label: "D", text: "Համայնքի ավագանին", correct: false },
+          ],
+        },
+        {
+          number: 110,
+          text: "Ի՞նչ կառուցվածք ունի համայնքի բյուջեն։",
+          options: [
+            { label: "A", text: "Ընդհանուր և հատուկ մաս", correct: false },
+            { label: "B", text: "Վարչական և ֆոնդային մաս", correct: true },
+            { label: "C", text: "Եկամուտների և ծախսերի բաժին", correct: false },
+            { label: "D", text: "Ընթացիկ և կապիտալ մաս", correct: false },
+          ],
+        },
+        {
+          number: 111,
+          text: "Ինչպե՞ս է պետական անտառներում իրականացվում երկրորդական անտառանյութի մթերումը։",
+          options: [
+            {
+              label: "A",
+              text: "Անտառօգտագործման պայմանագրի հիման վրա",
+              correct: false,
+            },
+            { label: "B", text: "Անտառահատման տոմսի հիման վրա", correct: true },
+            {
+              label: "C",
+              text: "Համայնքի ղեկավարի թույլտվությամբ",
+              correct: false,
+            },
+            {
+              label: "D",
+              text: "Բնապահպանական եզրակացության հիման վրա",
+              correct: false,
+            },
+          ],
+        },
+        {
+          number: 112,
+          text: "Ովքե՞ր իրավունք ունեն մասնակցելու տեղական հանրաքվեին։",
+          options: [
+            {
+              label: "A",
+              text: "Տվյալ համայնքի բոլոր մշտական բնակիչները",
+              correct: false,
+            },
+            {
+              label: "B",
+              text: "ՀՀ քաղաքացիները՝ անկախ բնակության վայրից",
+              correct: false,
+            },
+            {
+              label: "C",
+              text: "«ՀՀ ընտրական օրենսգիրք» սահմանադրական օրենքով տեղական ինքնակառավարման մարմինների ընտրություններին ընտրելու իրավունք ունեցող անձինք",
+              correct: true,
+            },
+            {
+              label: "D",
+              text: "«ՀՀ ընտրական օրենսգիրք» սահմանադրական օրենքով միայն համայնքի ավագանու անդամները",
+              correct: false,
+            },
+          ],
+        },
+        {
+          number: 113,
+          text: "Ովքե՞ր ունեն տեղական հանրաքվե անցկացնելու նախաձեռնության իրավունք։",
+          options: [
+            { label: "A", text: "Միայն համայնքի ղեկավարը", correct: false },
+            {
+              label: "B",
+              text: "Տվյալ համայնքի ավագանու անդամների կեսը և համայնքի ղեկավարը",
+              correct: false,
+            },
+            {
+              label: "C",
+              text: "Տվյալ համայնքում տեղական հանրաքվեին մասնակցելու իրավունք ունեցող անձինք, ավագանու անդամների ընդհանուր թվի առնվազն մեկ երրորդը և համայնքի ղեկավարը",
+              correct: true,
+            },
+            {
+              label: "D",
+              text: "Մարզպետը և համայնքի ղեկավարը,ավագանու անդամները",
+              correct: false,
+            },
+          ],
+        },
+        {
+          number: 114,
+          text: "Ո՞վ է հաստատում համայնքի զարգացման ծրագրերը։",
+          options: [
+            { label: "A", text: "ՀՀ կառավարությունը", correct: false },
+            { label: "B", text: "Համայնքի ղեկավարը", correct: false },
+            { label: "C", text: "Համայնքի ավագանին", correct: true },
+            { label: "D", text: "Մարզպետը", correct: false },
+          ],
+        },
+        {
+          number: 115,
+          text: "Ինչպե՞ս է իրականացվում անտառների պետական հաշվառումը։",
+          options: [
+            { label: "A", text: "Տասը տարին մեկ անգամ", correct: false },
+            { label: "B", text: "Երեք տարին մեկ անգամ", correct: false },
+            { label: "C", text: "Հինգ տարին մեկ անգամ", correct: true },
+            { label: "D", text: "Ամեն տարի", correct: false },
+          ],
+        },
+        {
+          number: 116,
+          text: "Նշվածներից ո՞ր մարմինն է տնօրինում համայնքի բյուջեի միջոցները։",
+          options: [
+            { label: "A", text: "Համայնքի ավագանին", correct: false },
+            { label: "B", text: "Համայնքի ղեկավարը", correct: true },
+            {
+              label: "C",
+              text: "ՀՀ ֆինանսների նախարարությունը",
+              correct: false,
+            },
+            { label: "D", text: "Մարզպետը", correct: false },
+          ],
+        },
+        {
+          number: 117,
+          text: "Նշվածներից ո՞ր մարմինն է տալիս համայնքի տարածքում բացօթյա վաճառք և տոնավաճառներ կազմակերպելու թույլտվություն։",
+          options: [
+            { label: "A", text: "Համայնքի ավագանին", correct: false },
+            { label: "B", text: "ՀՀ կառավարությունը", correct: false },
+            { label: "C", text: "Համայնքի ղեկավարը", correct: true },
+            {
+              label: "D",
+              text: "Տարածքային կառավարման մարմինը",
+              correct: false,
+            },
+          ],
+        },
+        {
+          number: 118,
+          text: "Ի՞նչ է համայնքը։",
+          options: [
+            { label: "A", text: "Վարչական մարմին", correct: false },
+            {
+              label: "B",
+              text: "Տարածքային կառավարման միավոր մեկ կամ մի քանի բնակավայրերի բնակիչների հանրություն",
+              correct: false,
+            },
+            {
+              label: "C",
+              text: "Մեկ կամ մի քանի բնակավայրերի բնակիչների հանրություն և վարչատարածքային միավոր",
+              correct: true,
+            },
+            {
+              label: "D",
+              text: "Պետական կառավարման ստորաբաժանում և վարչատարածքային միավոր ",
+              correct: false,
+            },
+          ],
+        },
+        {
+          number: 119,
+          text: "Ի՞նչ իրավական ակտերով են սահմանվում միջհամայնքային միավորումների մարմինների առանձնահատկությունները։",
+          options: [
+            { label: "A", text: "ՀՀ Սահմանադրությամբ", correct: false },
+            {
+              label: "B",
+              text: "«Տեղական ինքնակառավարման մասին» և «Միջհամայնքային միավորումների մասին» ՀՀ օրենքներով",
+              correct: true,
+            },
+            {
+              label: "C",
+              text: "ՀՀ կառավարության որոշումներով և «Միջհամայնքային միավորումների մասին» ՀՀ օրենքներով",
+              correct: false,
+            },
+            {
+              label: "D",
+              text: "Մարզպետի կարգադրություններով",
+              correct: false,
+            },
+          ],
+        },
+        {
+          number: 120,
+          text: "Ինչպիսի՞ մարմին է համայնքի ավագանին։",
+          options: [
+            { label: "A", text: "Գործադիր մարմին", correct: false },
+            { label: "B", text: "Վերահսկող մարմին", correct: false },
+            { label: "C", text: "Ներկայացուցչական մարմին է", correct: true },
+            { label: "D", text: "Խորհրդատվական մարմին", correct: false },
+          ],
+        },
+        {
+          number: 121,
+          text: "Ինչպիսի՞ մարմին է համայնքի ղեկավարը։",
+          options: [
+            { label: "A", text: "Ներկայացուցչական մարմին", correct: false },
+            { label: "B", text: "Վերահսկողական մարմին", correct: false },
+            { label: "C", text: "Համայնքի գործադիր մարմինն է", correct: true },
+            { label: "D", text: "Խորհրդատվական մարմին", correct: false },
+          ],
+        },
+        {
+          number: 122,
+          text: "Ե՞րբ է իր պաշտոնն ստանձնում արտահերթ ընտրությունների միջոցով ընտրված համայնքի ղեկավարը։",
+          options: [
+            {
+              label: "A",
+              text: "Ընտրության օրվանից մի քանի օր անց",
+              correct: false,
+            },
+            {
+              label: "B",
+              text: "Ընտրությունների արդյունքների պաշտոնական հրապարակման հաջորդ օրը",
+              correct: true,
+            },
+            { label: "C", text: "Ավագանու առաջին նիստի օրը", correct: false },
+            {
+              label: "D",
+              text: "Կառավարության հաստատումից հետո",
+              correct: false,
+            },
+          ],
+        },
+        {
+          number: 123,
+          text: "Նշվածներից ո՞րն է տեղական ինքնակառավարման սկզբունք։",
+          options: [
+            {
+              label: "A",
+              text: "Պետական մարմինների լիակատար վերահսկողությունը",
+              correct: false,
+            },
+            {
+              label: "B",
+              text: "Համայնքի իրավունքների, օրինական շահերի և սեփականության՝ օրենքով սահմանված կարգով պաշտպանությունը",
+              correct: true,
+            },
+            {
+              label: "C",
+              text: "Մարզպետի ուղղակի ղեկավարումը և օրինական շահերի սեփականություն ",
+              correct: false,
+            },
+            {
+              label: "D",
+              text: "Կենտրոնացված բյուջետային կառավարումը",
+              correct: false,
+            },
+          ],
+        },
+        {
+          number: 124,
+          text: "Նշվածներից ո՞րն է տեղական ինքնակառավարման սկզբունք։",
+          options: [
+            {
+              label: "A",
+              text: "Համայնքի բնակիչների մասնակցությունը տեղական ինքնակառավարմանը",
+              correct: true,
+            },
+            {
+              label: "B",
+              text: "Պետական մարմինների նշանակումները",
+              correct: false,
+            },
+            {
+              label: "C",
+              text: "Կառավարության հաստատումը բոլոր որոշումների համար",
+              correct: false,
+            },
+            {
+              label: "D",
+              text: "Վերահսկիչ մարմնի նախնական համաձայնությունը",
+              correct: false,
+            },
+          ],
+        },
+        {
+          number: 125,
+          text: "Ու՞մ որոշմամբ է հաստատվում նիստի օրակարգը։",
+          options: [
+            { label: "A", text: "Համայնքի ղեկավարի", correct: false },
+            { label: "B", text: "Մարզպետի", correct: false },
+            { label: "C", text: "Համայնքի ավագանու", correct: true },
+            { label: "D", text: "Կառավարության լիազոր մարմնի", correct: false },
+          ],
+        },
+        {
+          number: 126,
+          text: "Ի՞նչ ժամկետում է Երևանի ավագանու անդամներին տրամադրվում ավագանու նիստի օրակարգի,ուղերձի ,հայտարարության նախագիծերը և կից փաստաթղթերը։",
+          options: [
+            { label: "A", text: "Նիստի նախորդ օրը", correct: false },
+            {
+              label: "B",
+              text: "Նիստը սկսվելուց առնվազն մեկ շաբաթ առաջ",
+              correct: true,
+            },
+            { label: "C", text: "Նիստից երեք օր առաջ", correct: false },
+            { label: "D", text: "Նիստից հետո", correct: false },
+          ],
+        },
+        {
+          number: 127,
+          text: "Մեծամասնական ընտրակարգով ընտրված համայնքի ավագանու անդամը չի կարող միաժամանակ լինել՝",
+          options: [
+            { label: "A", text: "Մարզպետ", correct: false },
+            { label: "B", text: "Համայնքի ղեկավար", correct: true },
+            { label: "C", text: "Կառավարության անդամ", correct: false },
+            { label: "D", text: "Պետական ծառայող", correct: false },
+          ],
+        },
+        {
+          number: 128,
+          text: "Նշվածներից ո՞րն է Երևանի ավագանու անդամի պարտականությունը։",
+          options: [
+            {
+              label: "A",
+              text: "Մասնակցել կառավարության նիստերին",
+              correct: false,
+            },
+            {
+              label: "B",
+              text: "Ներկայացնել պետական բյուջեի նախագիծ",
+              correct: false,
+            },
+            {
+              label: "C",
+              text: "Մասնակցել ավագանու կողմից անցկացվող Երևանի բնակիչների ընդունելություններին",
+              correct: true,
+            },
+            {
+              label: "D",
+              text: "Վերահսկել նախարարությունների գործունեությունը",
+              correct: false,
+            },
+          ],
+        },
+        {
+          number: 129,
+          text: "Ե՞րբ են վաղաժամկետ դադարեցվում Երևանի ավագանու անդամի լիազորությունները։",
+          options: [
+            {
+              label: "A",
+              text: "Եթե նա հրաժարական է ներկայացրել քաղաքապետին",
+              correct: false,
+            },
+            {
+              label: "B",
+              text: "Եթե նա կորցրել է համայնքի ավագանու ընտրական իրավունքը",
+              correct: true,
+            },
+            {
+              label: "C",
+              text: "Եթե նա բացակայել է մեկ նիստից",
+              correct: false,
+            },
+            {
+              label: "D",
+              text: "Եթե նա փոխել է կուսակցությունը",
+              correct: false,
+            },
+          ],
+        },
+        {
+          number: 130,
+          text: "Ե՞րբ են վաղաժամկետ դադարեցվում Երևանի ավագանու անդամի լիազորությունները։",
+          options: [
+            {
+              label: "A",
+              text: "Եթե նա չի մասնակցել երեք նիստի",
+              correct: false,
+            },
+            {
+              label: "B",
+              text: "Եթե նա ավագանու անդամության հետ անհամատեղելի պաշտոն զբաղեցնելու վերաբերյալ դիմում է ներկայացրել",
+              correct: true,
+            },
+            { label: "C", text: "Եթե քաղաքապետը առաջարկել է", correct: false },
+            {
+              label: "D",
+              text: "Եթե կառավարությունը որոշում է կայացրել նրան հեռացնել պաշտոնից",
+              correct: false,
+            },
+          ],
+        },
+        {
+          number: 131,
+          text: "Ո՞վ և ի՞նչ ժամկետում է ստորագրում և հրապարակում Երևանի ավագանու հայտարարությունները և ուղերձները։",
+          options: [
+            {
+              label: "A",
+              text: "Երևանի ավագանու նախագահը՝ հնգօրյա ժամկետում",
+              correct: false,
+            },
+            {
+              label: "B",
+              text: "Երևանի քաղաքապետը՝ մեկշաբաթյա ժամկետում",
+              correct: true,
+            },
+            { label: "C", text: "Մարզպետը՝ եռօրյա ժամկետում", correct: false },
+            {
+              label: "D",
+              text: "ՀՀ կառավարությունը՝ տասնօրյա ժամկետում",
+              correct: false,
+            },
+          ],
+        },
+        {
+          number: 132,
+          text: "Ի՞նչ ժամկետում է Երևանի քաղաքապետը պարտավոր քննել ավագանու ընդունած ուղերձը և արդյունքների մասին պաշտոնապես տեղեկացնել ավագանուն։",
+          options: [
+            {
+              label: "A",
+              text: "Ստանալու օրվանից հետո՝ տասնօրյա ժամկետում",
+              correct: false,
+            },
+            {
+              label: "B",
+              text: "Ստանալու օրվանից հետո՝ մեկամսյա ժամկետում",
+              correct: true,
+            },
+            {
+              label: "C",
+              text: "Ստանալու օրվանից հետո՝ հնգօրյա ժամկետում",
+              correct: false,
+            },
+            {
+              label: "D",
+              text: "Ստանալու օրվանից հետո՝ եռօրյա ժամկետում",
+              correct: false,
+            },
+          ],
+        },
+        {
+          number: 133,
+          text: "Նշվածներից ու՞մ է պատկանում Երևանի ավագանու որոշումների, ուղերձների և հայտարարությունների ընդունումը նախաձեռնելու իրավունքը։",
+          options: [
+            {
+              label: "A",
+              text: "Միայն Երևանի քաղաքապետին ավագանու խմբակցությանը, ավագանու անդամների մեկ երրորդին",
+              correct: false,
+            },
+            {
+              label: "B",
+              text: "Երևանի ավագանու անդամին, քաղաքապետին, օրենքով նախատեսված դեպքերում՝ ավագանու խմբակցությանը, ավագանու անդամների մեկ երրորդին",
+              correct: true,
+            },
+            {
+              label: "C",
+              text: "Միայն ավագանու խմբակցություններին ավագանու անդամների մեկ երրորդին",
+              correct: false,
+            },
+            { label: "D", text: "ՀՀ կառավարությանը", correct: false },
+          ],
+        },
+        {
+          number: 134,
+          text: "Երևանի քաղաքապետը ավագանու, իր գործունեության և Երևանի ընդհանուր սոցիալ-տնտեսական վիճակի մասին ամենամյա հաշվետվություններ է ներկայացնում՝",
+          options: [
+            { label: "A", text: "ՀՀ կառավարությանը", correct: false },
+            { label: "B", text: "Ազգային ժողովին", correct: false },
+            { label: "C", text: "Հանրությանը", correct: true },
+            { label: "D", text: "Մարզպետին", correct: false },
+          ],
+        },
+        {
+          number: 135,
+          text: "Նշվածներից ո՞ր մարմինն է պաշտոնի նշանակում Երևանի քաղաքապետի տեղակալներին։",
+          options: [
+            {
+              label: "A",
+              text: "ՀՀ կառավարությունը՝Երևանի քաղաքապետի ներկայացմամբ",
+              correct: false,
+            },
+            {
+              label: "B",
+              text: "Երևանի ավագանին՝Երևանի քաղաքապետի ներկայացմամբ",
+              correct: true,
+            },
+            {
+              label: "C",
+              text: "Մարզպետը՝Երևանի քաղաքապետի ներկայացմամբ",
+              correct: false,
+            },
+            {
+              label: "D",
+              text: "Քաղաքապետի աշխատակազմը Երևանի քաղաքապետի ներկայացմամբ",
+              correct: false,
+            },
+          ],
+        },
+        {
+          number: 136,
+          text: "Ի՞նչ է բյուջեի հավելուրդը։",
+          options: [
+            {
+              label: "A",
+              text: "Բյուջեի եկամուտների և ծախսերի հավասարությունը",
+              correct: false,
+            },
+            {
+              label: "B",
+              text: "Բյուջեի ծախսերի նկատմամբ եկամուտների գերազանցումը",
+              correct: true,
+            },
+            {
+              label: "C",
+              text: "Բյուջեի եկամուտների նկատմամբ ծախսերի գերազանցումը",
+              correct: false,
+            },
+            { label: "D", text: "Պետական պարտքի նվազումը", correct: false },
+          ],
+        },
+        {
+          number: 137,
+          text: "Ի՞նչ է բյուջեի դեֆիցիտը։",
+          options: [
+            {
+              label: "A",
+              text: "Բյուջեի ծախսերի նկատմամբ եկամուտների գերազանցումը",
+              correct: false,
+            },
+            {
+              label: "B",
+              text: "Բյուջեի եկամուտների նկատմամբ ծախսերի գերազանցումը",
+              correct: true,
+            },
+            {
+              label: "C",
+              text: "Բյուջեի հավասարակշռված վիճակը",
+              correct: false,
+            },
+            { label: "D", text: "Բյուջեի ավելցուկը", correct: false },
+          ],
+        },
+        {
+          number: 138,
+          text: "Քանի՞ անդամից է կազմված Երևանի ավագանին։",
+          options: [
+            { label: "A", text: "55", correct: false },
+            { label: "B", text: "60", correct: false },
+            { label: "C", text: "65", correct: true },
+            { label: "D", text: "70", correct: false },
+          ],
+        },
+        {
+          number: 139,
+          text: "Դեղերի, բուժտեխնիկայի և բուժական մեթոդների գովազդը արգելվում է առանց՝",
+          options: [
+            {
+              label: "A",
+              text: "Երևանի քաղաքապետարանի թույլտվության",
+              correct: false,
+            },
+            {
+              label: "B",
+              text: "ՀՀ առողջապահության նախարարության թույլտվության",
+              correct: true,
+            },
+            { label: "C", text: "Մարզպետի համաձայնության", correct: false },
+            { label: "D", text: "Հանրային քննարկման", correct: false },
+          ],
+        },
+        {
+          number: 140,
+          text: "Կարո՞ղ է արդյոք գովազդը լինել հեղինակային իրավունքի օբյեկտ։",
+          options: [
+            { label: "A", text: "Չի կարող լինել որևէ դեպքում", correct: false },
+            {
+              label: "B",
+              text: "Կարող է լինել միայն ամբողջությամբ",
+              correct: false,
+            },
+            {
+              label: "C",
+              text: "Կարող է լինել՝ ամբողջությամբ կամ մասնակիորեն",
+              correct: true,
+            },
+            {
+              label: "D",
+              text: "Կարող է լինել միայն պետական գրանցումից հետո",
+              correct: false,
+            },
+          ],
+        },
+        {
+          number: 141,
+          text: "Յուրաքանչյուր լրատվության միջոցը ներկայացնող քանի՞ աշխատակից կարող է հավատարմագրել պետական մարմինը։",
+          options: [
+            {
+              label: "A",
+              text: "Մինչև երեք լրագրող և մեկ տեսաձայնագրման օպերատոր",
+              correct: false,
+            },
+            {
+              label: "B",
+              text: "երկու լրագրող և երկու լուսանկարիչ կամ տեսաձայնագրման երկու օպերատոր",
+              correct: true,
+            },
+            {
+              label: "C",
+              text: "Մինչև չորս լրագրող հինգ լուսանկարիչ մեկ օպերատր",
+              correct: false,
+            },
+            { label: "D", text: "Միայն մեկ լրագրող", correct: false },
+          ],
+        },
+        {
+          number: 142,
+          text: "Ի՞նչ իրավական ակտով է սահմանվում անտառային հողերի գործառնական նշանակությունը։",
+          options: [
+            {
+              label: "A",
+              text: "«Շրջակա միջավայրի պահպանության մասին» ՀՀ օրենքով",
+              correct: false,
+            },
+            {
+              label: "B",
+              text: "ՀՀ հողային օրենսգրքով և անտառային հողերի օգտագործման սխեմայով",
+              correct: false,
+            },
+            {
+              label: "C",
+              text: "ՀՀ անտառային օրենսգրքով և անտառային հողերի օգտագործման սխեմայով",
+              correct: true,
+            },
+            {
+              label: "D",
+              text: "ՀՀ կառավարության որոշմամբ և անտառային հողերի օգտագործման սխեմայով",
+              correct: false,
+            },
+          ],
+        },
+        {
+          number: 143,
+          text: "Ի՞նչ ժամկետով է կնքվում անտառների և անտառային հողերի վարձակալության պայմանագիրը։",
+          options: [
+            { label: "A", text: "Մինչև 25 տարի", correct: false },
+            { label: "B", text: "Մինչև 40 տարի", correct: false },
+            { label: "C", text: "Մինչև 60 տարի", correct: true },
+            { label: "D", text: "Անժամկետ", correct: false },
+          ],
+        },
+        {
+          number: 144,
+          text: "Ի՞նչ սեփական լիազորություն է իրականացնում համայնքի ղեկավարը շրջակա միջավայրի պահպանության բնագավառում։",
+          options: [
+            {
+              label: "A",
+              text: "Իրականացնում է պետական անտառների կառավարումը սեփականություն հանդիսացող հողերի և բնության հատուկ պահպանվող տարածքների",
+              correct: false,
+            },
+            {
+              label: "B",
+              text: "Կազմակերպում է համայնքի սեփականություն հանդիսացող հողերի և դրանց վրա գտնվող համայնքային նշանակության բնության հատուկ պահպանվող տարածքների և համայնքային անտառների պահպանությունը",
+              correct: true,
+            },
+            {
+              label: "C",
+              text: "Սահմանում է բնապահպանական հարկերը",
+              correct: false,
+            },
+            {
+              label: "D",
+              text: "Հաստատում է բնապահպանական պետական ծրագրերը",
+              correct: false,
+            },
+          ],
+        },
+        {
+          number: 145,
+          text: "Ո՞րն է նախադպրոցական ուսումնական հաստատության հիմնադիր փաստաթուղթը։",
+          options: [
+            {
+              label: "A",
+              text: "ՀՀ կրթության նախարարության հրամանը",
+              correct: false,
+            },
+            {
+              label: "B",
+              text: "ՀՀ կառավարության կանոնադրության հիման վրա հիմնադրի (հիմնադիրների) հաստատած կանոնադրությունը",
+              correct: true,
+            },
+            { label: "C", text: "Համայնքի ավագանու որոշումը", correct: false },
+            { label: "D", text: "Տնօրենի հրամանագիրը", correct: false },
+          ],
+        },
+        {
+          number: 146,
+          text: "Նախադպրոցական ուսումնական հաստատությունները կարող են լինել՝",
+          options: [
+            { label: "A", text: "Միայն պետական", correct: false },
+            { label: "B", text: "Պետական և մասնավոր", correct: false },
+            {
+              label: "C",
+              text: "Պետական, համայնքային ենթակայության և ոչ պետական",
+              correct: true,
+            },
+            {
+              label: "D",
+              text: "Միայն համայնքային և ոչ պետական",
+              correct: false,
+            },
+          ],
+        },
+        {
+          number: 147,
+          text: "Ի՞նչ կարգով են ուսումնական հաստատության աշակերտական խորհրդի անդամները մասնակցում ուսումնական հաստատության կառավարմանը։",
+          options: [
+            {
+              label: "A",
+              text: "ՀՀ կառավարության սահմանած կարգով",
+              correct: false,
+            },
+            { label: "B", text: "Միայն տնօրենի որոշմամբ", correct: false },
+            {
+              label: "C",
+              text: "խորհրդակցական ձայնի իրավունքով",
+              correct: true,
+            },
+            {
+              label: "D",
+              text: "Կրթության նախարարության հրահանգով",
+              correct: false,
+            },
+          ],
+        },
+        {
+          number: 148,
+          text: "Ուսումնական տարին բաղկացած է՝",
+          options: [
+            {
+              label: "A",
+              text: "Ուսումնական և քննական շրջաններից և արձակուրդներից",
+              correct: false,
+            },
+            {
+              label: "B",
+              text: "Ուսումնական շաբաթներից, քննական շրջաններից և արձակուրդներից",
+              correct: true,
+            },
+            {
+              label: "C",
+              text: "Կիսամյակներից և արձակուրդներից",
+              correct: false,
+            },
+            {
+              label: "D",
+              text: "Ուսումնական փուլերից և հաշվետվություններից",
+              correct: false,
+            },
+          ],
+        },
+        {
+          number: 149,
+          text: "Նշվածներից ո՞ր մարմինն է հաստատում պետական ուսումնական հաստատության կազմակերպական կառուցվածքը և ներքին կարգապահական կանոնները։",
+          options: [
+            { label: "A", text: "ՀՀ կառավարությունը", correct: false },
+            {
+              label: "B",
+              text: "Պետական ուսումնական հաստատության խորհուրդը",
+              correct: true,
+            },
+            { label: "C", text: "Տնօրենը", correct: false },
+            { label: "D", text: "Կրթության նախարարությունը", correct: false },
+          ],
+        },
+        {
+          number: 150,
+          text: "Նշվածներից ո՞ր մարմինն է սահմանում հատուկ հաստատությունների տիպերը։",
+          options: [
+            { label: "A", text: "Ազգային ժողովը", correct: false },
+            { label: "B", text: "ՀՀ կառավարությունը", correct: true },
+            { label: "C", text: "Կրթության նախարարությունը", correct: false },
+            { label: "D", text: "Համայնքի ավագանին", correct: false },
+          ],
+        },
+        {
+          number: 151,
+          text: "Համամասնական ընտրակարգով ընտրվող ավագանի ունեցող համայնքներում համայնքի ղեկավարը՝",
+          options: [
+            {
+              label: "A",
+              text: "Չի կարող լինել ավագանու անդամ",
+              correct: false,
+            },
+            { label: "B", text: "Ավագանու անդամ է", correct: true },
+            {
+              label: "C",
+              text: "Նշանակվում է կառավարության կողմից",
+              correct: false,
+            },
+            { label: "D", text: "Ընտրվում է մարզպետի կողմից", correct: false },
+          ],
+        },
+        {
+          number: 152,
+          text: "Ի՞նչ իրավական ակտով են սահմանվում համամասնական ընտրակարգով ընտրվող ավագանի ունեցող համայնքի ավագանու և համայնքի ղեկավարի ընտրության կարգերը։",
+          options: [
+            {
+              label: "A",
+              text: "«Տեղական ինքնակառավարման մասին» ՀՀ օրենքով",
+              correct: false,
+            },
+            {
+              label: "B",
+              text: "ՀՀ Սահմանադրությամբ և սահմանադրական օրենքով",
+              correct: false,
+            },
+            {
+              label: "C",
+              text: "«Հայաստանի Հանրապետության ընտրական օրենսգիրք» սահմանադրական օրենքով",
+              correct: true,
+            },
+            {
+              label: "D",
+              text: "ՀՀ կառավարության որոշմամբ և սահմանադրական օրենքով",
+              correct: false,
+            },
+          ],
+        },
+        {
+          number: 153,
+          text: "Համամասնական ընտրակարգով ընտրվող ավագանի ունեցող համայնքի ղեկավարը կարող է ունենալ՝",
+          options: [
+            {
+              label: "A",
+              text: "Երկու տեղակալ,որը ավագանու անդամ է",
+              correct: false,
+            },
+            {
+              label: "B",
+              text: "Մեկ առաջին տեղակալ, որը ավագանու անդամ է",
+              correct: true,
+            },
+            { label: "C", text: "Երեք խորհրդական", correct: false },
+            {
+              label: "D",
+              text: "Անսահմանափակ թվով տեղակալներ",
+              correct: false,
+            },
+          ],
+        },
+        {
+          number: 154,
+          text: "Համամասնական ընտրակարգով ընտրվող ավագանի ունեցող համայնքում ո՞վ է փոխարինում համայնքի ղեկավարին վերջինիս բացակայության ժամանակ։",
+          options: [
+            { label: "A", text: "Համայնքի ավագանու նախագահը", correct: false },
+            { label: "B", text: "Մարզպետը", correct: false },
+            {
+              label: "C",
+              text: "Համայնքի ղեկավարի առաջին տեղակալը",
+              correct: true,
+            },
+            { label: "D", text: "Ավագանու ամենատարեց անդամը", correct: false },
+          ],
+        },
+        {
+          number: 155,
+          text: "Համամասնական ընտրակարգով ընտրվող ավագանի ունեցող համայնքում ո՞վ է սահմանում համայնքի ղեկավարի խորհրդականների և օգնականների թվաքանակը։",
+          options: [
+            { label: "A", text: "Համայնքի ղեկավարը", correct: false },
+            {
+              label: "B",
+              text: "Համայնքի ղեկավարի ներկայացմամբ՝ ՀՀ կառավարությունը",
+              correct: false,
+            },
+            {
+              label: "C",
+              text: "Համայնքի ղեկավարի ներկայացմամբ՝ համայնքի ավագանին",
+              correct: true,
+            },
+            {
+              label: "D",
+              text: "Համայնքի ղեկավարի ներկայացմամբ՝Մարզպետը",
+              correct: false,
+            },
+          ],
+        },
+        {
+          number: 156,
+          text: "Ե՞րբ է գումարվում նոր ընտիր ավագանու առաջին նիստը համամասնական ընտրակարգով ընտրվող ավագանի ունեցող համայնքում։",
+          options: [
+            { label: "A", text: "Ընտրությունների հաջորդ օրը", correct: false },
+            {
+              label: "B",
+              text: "Օրենքի ուժով՝ ավագանու անդամների ընտրվելու վերաբերյալ որոշման պաշտոնական հրապարակումից հետո՝ նախորդ ավագանու լիազորությունների ժամկետի ավարտման օրը",
+              correct: true,
+            },
+            {
+              label: "C",
+              text: "Օրենքի ուժով՝ ավագանու անդամների ընտրվելու վերաբերյալ որոշման պաշտոնական հրապարակումից հետո՝մեկշաբաթյա ժամկետում",
+              correct: false,
+            },
+            {
+              label: "D",
+              text: "Օրենքի ուժով՝ ավագանու անդամների ընտրվելու վերաբերյալ որոշման պաշտոնական հրապարակումից հետո՝Մարզպետի հրավերով",
+              correct: false,
+            },
+          ],
+        },
+        {
+          number: 157,
+          text: "Ե՞րբ է դադարում խմբակցության գործունեությունը համամասնական ընտրակարգով ընտրվող ավագանի ունեցող համայնքում։",
+          options: [
+            {
+              label: "A",
+              text: "Երբ քաղաքապետը դիմում է ներկայացնում",
+              correct: false,
+            },
+            {
+              label: "B",
+              text: "Երբ ավագանու որոշում է կայացվում",
+              correct: false,
+            },
+            {
+              label: "C",
+              text: "Եթե նրա բոլոր անդամները դուրս են գալիս խմբակցությունից",
+              correct: true,
+            },
+            {
+              label: "D",
+              text: "Երբ ավարտվում է ֆինանսական տարին",
+              correct: false,
+            },
+          ],
+        },
+        {
+          number: 158,
+          text: "Նշվածներից ո՞րը համամասնական ընտրակարգով ընտրվող ավագանու անդամի լիազորությունների դադարեցման հիմք չէ։",
+          options: [
+            {
+              label: "A",
+              text: "Կորցրել է ընտրական իրավունքը",
+              correct: false,
+            },
+            {
+              label: "B",
+              text: "Դիմում է ներկայացրել հրաժարականի մասին",
+              correct: false,
+            },
+            {
+              label: "C",
+              text: "Զբաղեցնում է անհամատեղելի պաշտոն",
+              correct: false,
+            },
+            {
+              label: "D",
+              text: "Դարձել է ժամանակավոր անաշխատունակ",
+              correct: true,
+            },
+          ],
+        },
+        {
+          number: 159,
+          text: "Համամասնական ընտրակարգով ընտրվող ավագանու անդամի լիազորությունների դադարեցման դեպքում տարածքային ընտրական հանձնաժողովի որոշմամբ ինչ ժամկետում է մանդատը տրվում համապատասխան կուսակցության (կուսակցությունների դաշինքի) ընտրական ցուցակի հերթական հաջորդ թեկնածուին։",
+          options: [
+            { label: "A", text: "Եռօրյա ժամկետում", correct: false },
+            { label: "B", text: "Տասնօրյա ժամկետում", correct: false },
+            { label: "C", text: "Մեկշաբաթյա ժամկետում", correct: true },
+            { label: "D", text: "Մեկամսյա ժամկետում", correct: false },
+          ],
+        },
+        {
+          number: 160,
+          text: "Ի՞նչ ժամկետով է ընտրվում համամասնական ընտրակարգով ընտրվող ավագանի ունեցող համայնքների ավագանին։",
+          options: [
+            { label: "A", text: "Երեք տարի", correct: false },
+            { label: "B", text: "Չորս տարի", correct: false },
+            { label: "C", text: "Հինգ տարի ժամկետով", correct: true },
+            { label: "D", text: "Վեց տարի", correct: false },
+          ],
+        },
+      ];
+
+      let currentQuestionIndex = 0;
+      let correctAnswers = 0;
+      let selectedAnswer = null;
+      let userAnswers = [];
+
+      const questionNumberEl = document.getElementById("questionNumber");
+      const questionTextEl = document.getElementById("questionText");
+      const optionsContainer = document.getElementById("optionsContainer");
+      const nextBtn = document.getElementById("nextBtn");
+      const restartBtn = document.getElementById("restartBtn");
+      const downloadBtn = document.getElementById("downloadBtn");
+      const restartBtnFinal = document.getElementById("restartBtnFinal");
+      const downloadBtnFinal = document.getElementById("downloadBtnFinal");
+      const currentQuestionEl = document.getElementById("currentQuestion");
+      const totalQuestionsEl = document.getElementById("totalQuestions");
+      const correctCountEl = document.getElementById("correctCount");
+      const progressFillEl = document.getElementById("progressFill");
+      const quizContent = document.getElementById("quizContent");
+      const resultScreen = document.getElementById("resultScreen");
+
+      totalQuestionsEl.textContent = questions.length;
+
+      function loadQuestion() {
+        const question = questions[currentQuestionIndex];
+        questionNumberEl.textContent = `Հարց ${question.number}`;
+        questionTextEl.textContent = question.text;
+        optionsContainer.innerHTML = "";
+        selectedAnswer = null;
+        nextBtn.disabled = true;
+
+        question.options.forEach((option, index) => {
+          const optionDiv = document.createElement("div");
+          optionDiv.className = "option";
+          optionDiv.innerHTML = `<span class="option-label">${option.label})</span>${option.text}`;
+          optionDiv.addEventListener("click", () =>
+            selectOption(index, optionDiv),
+          );
+          optionsContainer.appendChild(optionDiv);
+        });
+
+        currentQuestionEl.textContent = currentQuestionIndex + 1;
+        updateProgress();
+      }
+
+      function selectOption(index, element) {
+        if (selectedAnswer !== null) return;
+
+        selectedAnswer = index;
+        const question = questions[currentQuestionIndex];
+        const options = optionsContainer.querySelectorAll(".option");
+
+        options.forEach((opt, i) => {
+          opt.classList.add("disabled");
+          if (question.options[i].correct) {
+            opt.classList.add("correct");
+          }
+        });
+
+        if (question.options[index].correct) {
+          correctAnswers++;
+          correctCountEl.textContent = correctAnswers;
+        } else {
+          element.classList.add("incorrect");
+        }
+
+        userAnswers.push({
+          question: question,
+          selectedIndex: index,
+          correct: question.options[index].correct,
+        });
+
+        nextBtn.disabled = false;
+      }
+
+      function updateProgress() {
+        const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+        progressFillEl.style.width = progress + "%";
+      }
+
+      function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < questions.length) {
+          loadQuestion();
+        } else {
+          showResults();
+        }
+      }
+
+      function showResults() {
+        quizContent.classList.add("hidden");
+        resultScreen.classList.remove("hidden");
+
+        const percentage = Math.round(
+          (correctAnswers / questions.length) * 100,
+        );
+        document.getElementById("scorePercentage").textContent =
+          percentage + "%";
+        document.getElementById("finalCorrect").textContent = correctAnswers;
+        document.getElementById("finalIncorrect").textContent =
+          questions.length - correctAnswers;
+      }
+
+      function restartQuiz() {
+        currentQuestionIndex = 0;
+        correctAnswers = 0;
+        userAnswers = [];
+        correctCountEl.textContent = "0";
+        quizContent.classList.remove("hidden");
+        resultScreen.classList.add("hidden");
+        loadQuestion();
+      }
+
+      function downloadPDF() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+
+        // Add Armenian font support note
+        let yPosition = 20;
+        doc.setFontSize(16);
+        doc.text("Quiz Results - Local Self-Government", 20, yPosition);
+        yPosition += 10;
+
+        doc.setFontSize(12);
+        doc.text(`Total Questions: ${questions.length}`, 20, yPosition);
+        yPosition += 7;
+        doc.text(`Correct Answers: ${correctAnswers}`, 20, yPosition);
+        yPosition += 7;
+        doc.text(
+          `Incorrect Answers: ${questions.length - correctAnswers}`,
+          20,
+          yPosition,
+        );
+        yPosition += 7;
+        doc.text(
+          `Score: ${Math.round((correctAnswers / questions.length) * 100)}%`,
+          20,
+          yPosition,
+        );
+        yPosition += 15;
+
+        doc.setFontSize(10);
+        doc.text(
+          "Note: Armenian text cannot be displayed in PDF due to font limitations.",
+          20,
+          yPosition,
+        );
+        yPosition += 7;
+        doc.text(
+          "Question numbers and correct/incorrect status are shown below.",
+          20,
+          yPosition,
+        );
+        yPosition += 15;
+
+        userAnswers.forEach((answer, index) => {
+          if (yPosition > 270) {
+            doc.addPage();
+            yPosition = 20;
+          }
+
+          const status = answer.correct ? "CORRECT" : "INCORRECT";
+          const color = answer.correct ? [76, 175, 80] : [244, 67, 54];
+
+          doc.setTextColor(...color);
+          doc.text(
+            `Question ${answer.question.number}: ${status}`,
+            20,
+            yPosition,
+          );
+          doc.setTextColor(0, 0, 0);
+
+          yPosition += 10;
+        });
+
+        doc.save("quiz-results.pdf");
+      }
+
+      nextBtn.addEventListener("click", nextQuestion);
+      restartBtn.addEventListener("click", restartQuiz);
+      downloadBtn.addEventListener("click", downloadPDF);
+      restartBtnFinal.addEventListener("click", restartQuiz);
+      downloadBtnFinal.addEventListener("click", downloadPDF);
+
+      // Load first question
+      loadQuestion();
+    </script>
+  </body>
+</html>
